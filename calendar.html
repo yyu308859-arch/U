@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>戀愛紀念日與行事曆</title>
+<style>
+body { margin: 0; padding: 26px 18px 95px; min-height: 100vh; box-sizing: border-box; background: linear-gradient(160deg, #fff8f9, #ffdfe8); font-family: ui-rounded, "SF Pro Rounded", "PingFang TC", sans-serif; color: #6e5a60; text-align: center; }
+.en-sub { color: #d9829b; font-style: italic; font-size: 14px; letter-spacing: 2px; margin-bottom: 14px; font-family: Georgia, serif; }
+.love-banner { background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; padding: 20px 16px; border-radius: 26px; max-width: 360px; margin: 0 auto 16px; box-shadow: 0 10px 25px rgba(224,108,139,.25); text-align: center; }
+.love-days { font-size: 36px; font-weight: bold; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.love-clock { font-size: 14px; background: rgba(255,255,255,.22); display: inline-block; padding: 4px 14px; border-radius: 20px; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.love-edit-btn { background: rgba(255,255,255,.28); border: none; color: #fff; padding: 5px 12px; border-radius: 14px; font-family: inherit; font-size: 11.5px; }
+.card { background: #fff; padding: 20px 18px; border-radius: 26px; box-shadow: 0 12px 30px rgba(214,112,138,.15); max-width: 360px; margin: 0 auto 16px; text-align: center; }
+.title { color: #8c4a5b; font-size: 16.5px; font-weight: bold; margin-bottom: 12px; text-align: center; }
+.in-box { width: 100%; max-width: 100%; height: 42px; box-sizing: border-box; padding: 0 12px; border: 1.5px solid #ffd6e0; border-radius: 14px; background: #fff9fa; font-family: inherit; font-size: 14.5px; color: #6e5a60; outline: none; margin-bottom: 10px; text-align: center; -webkit-appearance: none; }
+input[type="date"].in-box { display: flex; align-items: center; justify-content: center; text-align: center; }
+input[type="date"].in-box::-webkit-date-and-time-value { text-align: center; margin: 0 auto; }
+.add-btn { width: 100%; background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; border: none; padding: 12px; border-radius: 50px; font-family: inherit; font-size: 15px; font-weight: bold; }
+.ev-item { display: flex; justify-content: space-between; align-items: center; background: #fff8fa; border: 1px solid #ffe0e8; padding: 12px 14px; border-radius: 18px; margin-bottom: 9px; text-align: left; }
+.ev-name { font-size: 15px; font-weight: bold; color: #8c4a5b; }
+.ev-date { font-size: 12px; color: #a8969b; margin-top: 2px; }
+.ev-badge { background: #ffe4ec; color: #c95b79; font-size: 12px; font-weight: bold; padding: 5px 10px; border-radius: 14px; }
+.del-btn { background: none; border: none; color: #c4b0b6; font-size: 11.5px; font-family: inherit; margin-left: 6px; }
+.bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255,255,255,.96); border-top: 1px solid #ffe4ec; display: flex; padding: 10px 0 22px; z-index: 999; }
+.nav-item { flex: 1; text-align: center; color: #b8a3a9; font-size: 12px; }
+.nav-item.active { color: #e06c8b; font-weight: bold; }
+.nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+  <div class="en-sub">Our Memories & Dates</div>
+
+  <div class="love-banner">
+    <div style="font-size:13px;" id="loveTitle">💞 我們已經相愛了</div>
+    <div class="love-days"><span id="dCount">0</span> 天</div>
+    <div><span class="love-clock" id="tClock">00 時 00 分 00 秒</span></div>
+    <div id="editArea" style="display:none; margin-top:8px;">
+      <input type="date" id="startDateIn" class="in-box" style="height:36px; margin-bottom:6px;">
+      <button type="button" class="love-edit-btn" onclick="saveStartDate()">儲存紀念日 ✨</button>
+    </div>
+    <button type="button" id="toggleEditBtn" class="love-edit-btn" onclick="toggleDateEdit()">設定在一起的日期 📅</button>
+  </div>
+
+  <div class="card">
+    <div class="title">📅 新增共同重要日子</div>
+    <input type="text" id="evTitle" class="in-box" placeholder="事件名稱（例如：週年紀念 / 台中約會）">
+    <input type="date" id="evDate" class="in-box">
+    <button type="button" class="add-btn" onclick="addEvent()">加入共同行事曆 ✨</button>
+  </div>
+
+  <div class="card">
+    <div class="title" style="font-size:15.5px;">🎀 我們的專屬日程表</div>
+    <div id="evList"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goPage('main.html')"><span class="nav-icon">🏠</span>心情主頁</div>
+    <div class="nav-item active"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item" onclick="goPage('tasks.html')"><span class="nav-icon">🎯</span>寶寶任務</div>
+    <div class="nav-item" onclick="goPage('budget.html')"><span class="nav-icon">💰</span>雙人記帳</div>
+  </div>
+  <script src="db.js"></script>
+  <script>
+    var p = new URLSearchParams(window.location.search);
+    var me = p.get("name") || localStorage.getItem("couple_my_name") || "我";
+    var code = p.get("code") || localStorage.getItem("couple_invite_code") || "default";
+    var roomBase = "rooms/" + encodeURIComponent(code);
+    var startPath = roomBase + "/love_start";
+    var evPath = roomBase + "/events";
+
+    var cacheStartKey = "cache_start_" + code;
+    var cacheEvKey = "cache_events_" + code;
+
+    var startDateStr = localStorage.getItem(cacheStartKey) || "2025-06-14";
+    var events = [];
+    try { events = JSON.parse(localStorage.getItem(cacheEvKey)) || []; } catch(e) {}
+
+    var td = new Date();
+    document.getElementById("evDate").value = td.getFullYear() + "-" + String(td.getMonth() + 1).padStart(2, "0") + "-" + String(td.getDate()).padStart(2, "0");
+
+    function goPage(pg) { window.location.href = pg + "?name=" + encodeURIComponent(me) + "&code=" + encodeURIComponent(code); }
+
+    function updateLoveTimer() {
+      var parts = startDateStr.split("-");
+      if (parts.length !== 3) return;
+      var st = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10), 0, 0, 0);
+      var diff = Math.max(0, Date.now() - st.getTime());
+      var days = Math.floor(diff / 86400000);
+      var hrs = Math.floor((diff % 86400000) / 3600000);
+      var mins = Math.floor((diff % 3600000) / 60000);
+      var secs = Math.floor((diff % 60000) / 1000);
+      document.getElementById("dCount").innerText = days.toLocaleString();
+      document.getElementById("tClock").innerText =
+        String(hrs).padStart(2, "0") + " 時 " +
+        String(mins).padStart(2, "0") + " 分 " +
+        String(secs).padStart(2, "0") + " 秒";
+      document.getElementById("loveTitle").innerText = "💞 我們已經相愛了（" + startDateStr + " 起）";
+    }
+    setInterval(updateLoveTimer, 1000);
+    updateLoveTimer();
+
+    function toggleDateEdit() {
+      var box = document.getElementById("editArea");
+      var show = (box.style.display === "none");
+      box.style.display = show ? "block" : "none";
+      if (show) document.getElementById("startDateIn").value = startDateStr;
+    }
+
+    function saveStartDate() {
+      var v = document.getElementById("startDateIn").value;
+      if (!v) return;
+      startDateStr = v;
+      localStorage.setItem(cacheStartKey, startDateStr);
+      document.getElementById("editArea").style.display = "none";
+      updateLoveTimer();
+      dbSave(startPath, startDateStr);
+    }
+
+    function addEvent() {
+      var t = document.getElementById("evTitle").value.trim();
+      var d = document.getElementById("evDate").value;
+      if (!t || !d) return alert("請輸入事件名稱和日期喔 📅");
+      events.push({ id: Date.now(), title: t, date: d });
+      events.sort(function(a, b) { return a.date.localeCompare(b.date); });
+      document.getElementById("evTitle").value = "";
+      localStorage.setItem(cacheEvKey, JSON.stringify(events));
+      renderEvents();
+      dbSave(evPath, events);
+    }
+
+    function delEvent(id) {
+      events = events.filter(function(x) { return x.id !== id; });
+      localStorage.setItem(cacheEvKey, JSON.stringify(events));
+      renderEvents();
+      dbSave(evPath, events);
+    }
+
+    function renderEvents() {
+      var box = document.getElementById("evList");
+      if (events.length === 0) {
+        box.innerHTML = '<div style="font-size:13px; color:#a8969b; padding:10px 0;">還沒有新增重要日子喔 🎀</div>';
+        return;
+      }
+      var today = new Date();
+      today.setHours(0, 0, 0, 0);
+      var html = "";
+      for (var i = 0; i < events.length; i++) {
+        var ev = events[i];
+        var pts = ev.date.split("-");
+        var target = new Date(parseInt(pts[0], 10), parseInt(pts[1], 10) - 1, parseInt(pts[2], 10));
+        var diffDays = Math.round((target.getTime() - today.getTime()) / 86400000);
+        var badge = diffDays === 0 ? "🎉 就是今天！" : (diffDays > 0 ? "還有 " + diffDays + " 天" : "已過 " + Math.abs(diffDays) + " 天");
+        html += '<div class="ev-item"><div><div class="ev-name">' + ev.title + '</div><div class="ev-date">📅 ' + ev.date + '</div></div><div><span class="ev-badge">' + badge + '</span><button type="button" class="del-btn" onclick="delEvent(' + ev.id + ')">刪除</button></div></div>';
+      }
+      box.innerHTML = html;
+    }
+
+    renderEvents();
+    dbGet(startPath).then(function(d) {
+      if (d && typeof d === "string") {
+        startDateStr = d;
+        localStorage.setItem(cacheStartKey, startDateStr);
+        updateLoveTimer();
+      }
+    });
+    dbGet(evPath).then(function(d) {
+      if (Array.isArray(d)) {
+        events = d;
+        localStorage.setItem(cacheEvKey, JSON.stringify(events));
+        renderEvents();
+      }
+    });
+  </script>
+</body>
+</html>
