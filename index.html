@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>專屬小天地 · 登入</title>
+<style>
+body { margin: 0; padding: 24px; min-height: 100vh; box-sizing: border-box; background: linear-gradient(160deg, #fff8f9, #ffdfe8); font-family: "Songti TC", Georgia, serif; color: #6e5a60; display: flex; align-items: center; justify-content: center; text-align: center; }
+.card { background: #fff; padding: 36px 24px; border-radius: 30px; box-shadow: 0 15px 35px rgba(214,112,138,.18); width: 100%; max-width: 340px; }
+.sub { color: #d9829b; font-style: italic; font-size: 14px; letter-spacing: 2px; margin-bottom: 6px; }
+.title { color: #8c4a5b; font-size: 22px; font-weight: bold; margin-bottom: 8px; }
+.hint { font-size: 13px; color: #a8969b; margin-bottom: 24px; }
+.pin-input { width: 180px; height: 52px; border: 2px solid #ffd6e0; border-radius: 16px; background: #fff9fa; font-size: 26px; letter-spacing: 10px; text-align: center; color: #8c4a5b; font-weight: bold; outline: none; margin-bottom: 22px; -webkit-appearance: none; }
+.pin-input:focus { border-color: #e87594; }
+.btn { width: 100%; background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; border: none; padding: 14px; border-radius: 50px; font-family: "Songti TC", serif; font-size: 16px; font-weight: bold; box-shadow: 0 8px 20px rgba(224,108,139,.25); }
+.err { color: #e05270; font-size: 13px; margin-top: 12px; min-height: 18px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div style="font-size:36px; margin-bottom:10px;">🎀</div>
+    <div class="sub">Our Secret Space</div>
+    <div class="title">專屬秘密空間</div>
+    <div class="hint">請輸入 4 位數專屬 PIN 碼解鎖</div>
+    <input type="tel" id="pinBox" class="pin-input" maxlength="4" placeholder="••••" onkeyup="if(this.value.length===4) checkPin()">
+    <button class="btn" onclick="checkPin()">解鎖進入 ✨</button>
+    <div id="errMsg" class="err"></div>
+  </div>
+
+  <script>
+    function checkPin() {
+      var val = document.getElementById("pinBox").value.trim();
+      if (val === "1717") {
+        window.location.href = "main.html";
+      } else {
+        document.getElementById("errMsg").innerText = "PIN 碼不正確喔，再試一次 🤍";
+        document.getElementById("pinBox").value = "";
+      }
+    }
+  </script>
+</body>
+</html>

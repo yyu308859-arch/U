@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>心情主頁</title>
+<style>
+body { margin: 0; padding: 24px 18px 95px; min-height: 100vh; box-sizing: border-box; background: linear-gradient(160deg, #fff8f9, #ffdfe8); font-family: ui-rounded, "SF Pro Rounded", "PingFang TC", sans-serif; color: #6e5a60; text-align: center; }
+.en-sub { color: #d9829b; font-style: italic; font-size: 14px; letter-spacing: 2px; margin-bottom: 12px; font-family: Georgia, serif; }
+.notice-wrap { max-width: 360px; margin: 0 auto 12px; display: flex; flex-direction: column; gap: 7px; }
+.notice-pill { background: linear-gradient(135deg, #fff0f4, #ffe0e9); border: 1.5px solid #f5b8c8; color: #c95b79; padding: 10px 14px; border-radius: 18px; font-size: 13px; font-weight: bold; box-shadow: 0 6px 15px rgba(214,112,138,.12); text-align: center; }
+.card { background: #fff; padding: 20px 18px; border-radius: 26px; box-shadow: 0 12px 30px rgba(214,112,138,.15); max-width: 360px; margin: 0 auto 14px; text-align: center; }
+.title { color: #8c4a5b; font-size: 16.5px; font-weight: bold; margin-bottom: 12px; text-align: center; }
+.in-box { width: 100%; height: 46px; box-sizing: border-box; padding: 0 14px; border: 1.5px solid #ffd6e0; border-radius: 14px; background: #fff9fa; font-family: inherit; font-size: 15px; color: #6e5a60; outline: none; margin-bottom: 12px; text-align: center; }
+.main-btn { width: 100%; background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; border: none; padding: 13px; border-radius: 50px; font-family: inherit; font-size: 15px; font-weight: bold; }
+.quote-box { display: flex; align-items: center; justify-content: center; text-align: center; background: #fff8fa; border: 1px dashed #f5b8c8; padding: 13px 16px; border-radius: 18px; font-size: 14px; color: #8c4a5b; line-height: 1.6; min-height: 44px; margin-bottom: 14px; }
+.mood-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.m-btn { background: #fff8fa; border: 1.5px solid #ffe0e8; border-radius: 16px; padding: 10px 4px; font-family: inherit; font-size: 13px; color: #6e5a60; text-align: center; }
+.m-btn.active { background: #ffe4ec; border-color: #e87594; color: #c95b79; font-weight: bold; }
+.status-row { display: flex; gap: 10px; }
+.st-card { flex: 1; background: #fff8fa; border: 1px solid #ffe0e8; border-radius: 18px; padding: 13px 8px; text-align: center; }
+.st-who { font-size: 12px; color: #a8969b; margin-bottom: 4px; min-height: 16px; }
+.st-val { font-size: 16px; font-weight: bold; color: #8c4a5b; min-height: 22px; }
+.care-box { background: #fff8fa; border: 1.5px solid #ffe0e8; border-radius: 18px; padding: 14px 12px; margin-bottom: 12px; }
+.care-msg { font-size: 15px; font-weight: bold; color: #8c4a5b; margin: 4px 0 8px; min-height: 22px; }
+.ack-btn { background: #ffe4ec; border: none; color: #c95b79; padding: 6px 14px; border-radius: 20px; font-family: inherit; font-size: 12.5px; font-weight: bold; }
+.ack-btn.done { background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; }
+.quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+.q-btn { background: #fff; border: 1.5px solid #ffd6e0; border-radius: 14px; padding: 8px 6px; font-family: inherit; font-size: 12.5px; color: #6e5a60; }
+.care-row { display: flex; gap: 6px; }
+.care-in { flex: 1; height: 38px; padding: 0 12px; border: 1.5px solid #ffd6e0; border-radius: 14px; background: #fff9fa; font-family: inherit; font-size: 13.5px; color: #6e5a60; outline: none; }
+.care-send { background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; border: none; padding: 0 14px; border-radius: 14px; font-family: inherit; font-size: 13px; font-weight: bold; }
+.note-entry { display: block; width: 100%; max-width: 360px; margin: 0 auto 12px; background: #fff; color: #c95b79; border: 2px solid #ffd6e0; padding: 13px; border-radius: 22px; font-family: inherit; font-size: 14.5px; font-weight: bold; box-shadow: 0 8px 20px rgba(214,112,138,.12); text-align: center; }
+.reset-txt { font-size: 12px; color: #b8a3a9; text-decoration: underline; margin-top: 6px; display: inline-block; }
+.bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255,255,255,.96); border-top: 1px solid #ffe4ec; display: flex; padding: 10px 0 22px; z-index: 999; }
+.nav-item { flex: 1; text-align: center; color: #b8a3a9; font-size: 12px; }
+.nav-item.active { color: #e06c8b; font-weight: bold; }
+.nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+  <div class="en-sub">Our Little World</div>
+
+  <div id="pairCard" class="card" style="display:none;">
+    <div class="title">🎀 綁定專屬伴侶空間</div>
+    <input type="text" id="nameIn" class="in-box" placeholder="輸入你的暱稱（例如：安安）">
+    <input type="text" id="codeIn" class="in-box" placeholder="輸入共同專屬邀請碼（例如：0614）">
+    <button type="button" class="main-btn" onclick="savePairing()">進入我們的小天地 ✨</button>
+  </div>
+
+  <div id="homeArea" style="display:none;">
+    <div id="noticeWrap" class="notice-wrap"></div>
+
+    <div class="card">
+      <div class="quote-box" id="quoteTxt"></div>
+      <div class="title" style="font-size:15.5px;">✨ <span id="meTitle">我</span> 現在的心情是？</div>
+      <div class="mood-grid">
+        <button type="button" class="m-btn" onclick="setMood('🥰 超想你')">🥰 超想你</button>
+        <button type="button" class="m-btn" onclick="setMood('😊 開心滿滿')">😊 開心滿滿</button>
+        <button type="button" class="m-btn" onclick="setMood('🥺 求抱抱')">🥺 求抱抱</button>
+        <button type="button" class="m-btn" onclick="setMood('😴 好想睡覺')">😴 好想睡覺</button>
+        <button type="button" class="m-btn" onclick="setMood('🍜 肚子餓了')">🍜 肚子餓了</button>
+        <button type="button" class="m-btn" onclick="setMood('💼 忙碌努力中')">💼 忙碌努力中</button>
+      </div>
+      <div class="status-row" onclick="syncAll()">
+        <div class="st-card"><div class="st-who" id="myLabel"></div><div class="st-val" id="myMood"></div></div>
+        <div class="st-card"><div class="st-who" id="partnerLabel"></div><div class="st-val" id="partnerMood"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="title">💧 每日貼心小提醒</div>
+      <div class="care-box">
+        <div style="font-size:11.5px; color:#a8969b;" id="careFrom">給你的專屬叮嚀</div>
+        <div class="care-msg" id="careText">目前還沒有新提醒 🤍</div>
+        <button type="button" id="ackBtn" class="ack-btn" style="display:none;" onclick="ackCare()">🤍 收到愛心</button>
+      </div>
+      <div class="quick-grid">
+        <button type="button" class="q-btn" onclick="sendCare('💧 寶貝記得多喝水喔！')">💧 記得多喝水</button>
+        <button type="button" class="q-btn" onclick="sendCare('🍚 記得準時吃飯不准餓肚子！')">🍚 記得準時吃飯</button>
+        <button type="button" class="q-btn" onclick="sendCare('🧥 天氣變涼記得多穿衣服！')">🧥 天冷多穿衣服</button>
+        <button type="button" class="q-btn" onclick="sendCare('🛵 路上小心、騎車慢慢騎喔！')">🛵 騎車慢慢騎</button>
+      </div>
+      <div class="care-row">
+        <input type="text" id="careIn" class="care-in" placeholder="或寫一句專屬小叮嚀...">
+        <button type="button" class="care-send" onclick="sendCustomCare()">傳送</button>
+      </div>
+    </div>
+
+    <button type="button" class="note-entry" onclick="openNotes()">💌 打開秘密悄悄話信箱 ➔</button>
+    <button type="button" class="note-entry" onclick="goPage('profile.html')">🪪 我們的專屬個人資料 ➔</button>
+
+    <div class="reset-txt" onclick="resetPairing()">重設配對身分</div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active"><span class="nav-icon">🏠</span>心情主頁</div>
+    <div class="nav-item" onclick="goPage('calendar.html')"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item" onclick="goPage('tasks.html')"><span class="nav-icon">🎯</span>寶寶任務</div>
+    <div class="nav-item" onclick="goPage('budget.html')"><span class="nav-icon">💰</span>雙人記帳</div>
+  </div>
+  <script src="db.js"></script>
+  <script>
+    var params = new URLSearchParams(window.location.search);
+    var myName = params.get("name") || localStorage.getItem("couple_my_name") || "";
+    var inviteCode = params.get("code") || localStorage.getItem("couple_invite_code") || "";
+    var cacheMoodKey = "cache_moods_" + inviteCode;
+    var cacheCareKey = "cache_care_" + inviteCode;
+    var currentCare = null;
+    var noticeState = { care: "", tasks: "", note: "" };
+
+    var quotes = [
+      "今天也在心裡偷偷想你好多遍 🤍",
+      "不管今天忙不忙，記得我一直都在你身邊 ✨",
+      "能和你一起分享日常的小事，就是最幸福的事 🎀",
+      "累了的話隨時來找我討一個大大的抱抱 🧸"
+    ];
+
+    function renderNotices() {
+      var wrap = document.getElementById("noticeWrap");
+      var html = "";
+      if (noticeState.care) {
+        html += '<div class="notice-pill" onclick="document.getElementById(\'ackBtn\').scrollIntoView({behavior:\'smooth\'})">' + noticeState.care + '</div>';
+      }
+      if (noticeState.tasks) {
+        html += '<div class="notice-pill" onclick="goPage(\'tasks.html\')">' + noticeState.tasks + '</div>';
+      }
+      if (noticeState.note) {
+        html += '<div class="notice-pill" onclick="openNotes()">' + noticeState.note + '</div>';
+      }
+      wrap.innerHTML = html;
+    }
+
+    function openNotes() {
+      var latestId = localStorage.getItem("latest_note_id_" + inviteCode);
+      if (latestId) localStorage.setItem("seen_note_id_" + inviteCode + "_" + myName, latestId);
+      goPage("notes.html");
+    }
+
+    function highlightBtn(m) {
+      var btns = document.querySelectorAll(".m-btn");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("active", btns[i].innerText === m);
+      }
+    }
+
+    function applyMoodData(data) {
+      if (data && data[myName] && data[myName].mood) {
+        document.getElementById("myMood").innerText = data[myName].mood;
+        highlightBtn(data[myName].mood);
+      } else {
+        document.getElementById("myMood").innerText = "尚未選擇";
+      }
+      var hasPartner = false;
+      if (data) {
+        for (var k in data) {
+          if (k !== myName && data[k] && data[k].mood) {
+            document.getElementById("partnerLabel").innerText = k;
+            document.getElementById("partnerMood").innerText = data[k].mood;
+            hasPartner = true;
+          }
+        }
+      }
+      if (!hasPartner) {
+        document.getElementById("partnerLabel").innerText = "另一半";
+        document.getElementById("partnerMood").innerText = "等待同步";
+      }
+    }
+
+    function applyCareData(c) {
+      currentCare = c;
+      var fromEl = document.getElementById("careFrom");
+      var textEl = document.getElementById("careText");
+      var btnEl = document.getElementById("ackBtn");
+      if (!c || !c.text) {
+        fromEl.innerText = "給你的專屬叮嚀";
+        textEl.innerText = "目前還沒有新提醒，快傳一個給對方吧 🤍";
+        btnEl.style.display = "none";
+        noticeState.care = "";
+        renderNotices();
+        return;
+      }
+      fromEl.innerText = "🎀 " + c.from + " 的貼心叮嚀（" + c.time + "）";
+      textEl.innerText = c.text;
+      btnEl.style.display = "inline-block";
+      if (c.from === myName) {
+        btnEl.className = c.acked ? "ack-btn done" : "ack-btn";
+        btnEl.innerText = c.acked ? "❤️ 對方已收到愛心！" : "⏳ 等待對方已讀...";
+        noticeState.care = "";
+      } else {
+        btnEl.className = c.acked ? "ack-btn done" : "ack-btn";
+        btnEl.innerText = c.acked ? "❤️ 已回傳愛心" : "🤍 點一下收到愛心";
+        noticeState.care = c.acked ? "" : ("💧 " + c.from + " 傳了貼心小叮嚀給你！");
+      }
+      renderNotices();
+    }
+
+    function sendCare(msg) {
+      var d = new Date();
+      var ts = d.getHours().toString().padStart(2, "0") + ":" + d.getMinutes().toString().padStart(2, "0");
+      var obj = { from: myName, text: msg, time: ts, acked: false };
+      localStorage.setItem(cacheCareKey, JSON.stringify(obj));
+      applyCareData(obj);
+      dbSave("rooms/" + encodeURIComponent(inviteCode) + "/care", obj);
+    }
+
+    function sendCustomCare() {
+      var val = document.getElementById("careIn").value.trim();
+      if (!val) return alert("請先輸入小叮嚀內容喔 💧");
+      document.getElementById("careIn").value = "";
+      sendCare(val);
+    }
+
+    function ackCare() {
+      if (!currentCare || currentCare.from === myName || currentCare.acked) return;
+      currentCare.acked = true;
+      localStorage.setItem(cacheCareKey, JSON.stringify(currentCare));
+      applyCareData(currentCare);
+      dbSave("rooms/" + encodeURIComponent(inviteCode) + "/care", currentCare);
+    }
+
+    function init() {
+      if (!myName || !inviteCode) {
+        document.getElementById("pairCard").style.display = "block";
+        document.getElementById("homeArea").style.display = "none";
+      } else {
+        localStorage.setItem("couple_my_name", myName);
+        localStorage.setItem("couple_invite_code", inviteCode);
+        document.getElementById("pairCard").style.display = "none";
+        document.getElementById("homeArea").style.display = "block";
+        document.getElementById("meTitle").innerText = myName;
+        document.getElementById("myLabel").innerText = myName;
+
+        var cachedM = null;
+        try { cachedM = JSON.parse(localStorage.getItem(cacheMoodKey)); } catch(e) {}
+        applyMoodData(cachedM);
+
+        var cachedC = null;
+        try { cachedC = JSON.parse(localStorage.getItem(cacheCareKey)); } catch(e) {}
+        applyCareData(cachedC);
+
+        typeQuote(quotes[Math.floor(Math.random() * quotes.length)]);
+        syncAll();
+      }
+    }
+
+    function typeQuote(txt) {
+      var box = document.getElementById("quoteTxt");
+      box.innerText = "";
+      var idx = 0;
+      var timer = setInterval(function() {
+        box.innerText += txt.charAt(idx);
+        idx++;
+        if (idx >= txt.length) clearInterval(timer);
+      }, 65);
+    }
+
+    function savePairing() {
+      var n = document.getElementById("nameIn").value.trim();
+      var c = document.getElementById("codeIn").value.trim();
+      if (!n || !c) return alert("請輸入你的暱稱和共同邀請碼喔！");
+      myName = n;
+      inviteCode = c;
+      cacheMoodKey = "cache_moods_" + inviteCode;
+      cacheCareKey = "cache_care_" + inviteCode;
+      init();
+    }
+
+    function resetPairing() {
+      if (!confirm("確定要重設配對暱稱與邀請碼嗎？")) return;
+      localStorage.removeItem("couple_my_name");
+      localStorage.removeItem("couple_invite_code");
+      myName = "";
+      inviteCode = "";
+      init();
+    }
+
+    function goPage(pg) {
+      window.location.href = pg + "?name=" + encodeURIComponent(myName) + "&code=" + encodeURIComponent(inviteCode);
+    }
+
+    function setMood(m) {
+      highlightBtn(m);
+      document.getElementById("myMood").innerText = m;
+      var cached = {};
+      try { cached = JSON.parse(localStorage.getItem(cacheMoodKey)) || {}; } catch(e) {}
+      cached[myName] = { mood: m, time: Date.now() };
+      localStorage.setItem(cacheMoodKey, JSON.stringify(cached));
+
+      var path = "rooms/" + encodeURIComponent(inviteCode) + "/moods/" + encodeURIComponent(myName);
+      dbSave(path, { mood: m, time: Date.now() });
+    }
+
+    function syncAll() {
+      var room = "rooms/" + encodeURIComponent(inviteCode);
+      dbGet(room + "/moods").then(function(data) {
+        if (!data) return;
+        localStorage.setItem(cacheMoodKey, JSON.stringify(data));
+        applyMoodData(data);
+      });
+      dbGet(room + "/care").then(function(c) {
+        if (!c) return;
+        localStorage.setItem(cacheCareKey, JSON.stringify(c));
+        applyCareData(c);
+      });
+      dbGet(room + "/tasks").then(function(tList) {
+        if (!Array.isArray(tList)) return;
+        var todoCount = tList.filter(function(x) { return !x.done && x.from !== myName; }).length;
+        noticeState.tasks = todoCount > 0 ? ("🎯 你有 " + todoCount + " 個新寶寶任務等著完成 ➔") : "";
+        renderNotices();
+      });
+      dbGet(room + "/notes").then(function(nList) {
+        if (!Array.isArray(nList) || nList.length === 0) return;
+        var partnerNotes = nList.filter(function(x) { return x.from !== myName; });
+        if (partnerNotes.length > 0) {
+          var latest = partnerNotes[0];
+          var latestId = String(latest.id || latest.time || partnerNotes.length);
+          localStorage.setItem("latest_note_id_" + inviteCode, latestId);
+          var seenId = localStorage.getItem("seen_note_id_" + inviteCode + "_" + myName);
+          noticeState.note = (seenId !== latestId) ? ("💌 " + latest.from + " 寫了新悄悄話給你 ➔") : "";
+        } else {
+          noticeState.note = "";
+        }
+        renderNotices();
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>

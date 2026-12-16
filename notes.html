@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>秘密悄悄話</title>
+<style>
+body { margin: 0; padding: 24px 16px 60px; min-height: 100vh; box-sizing: border-box; background: linear-gradient(160deg, #fff8f9, #ffdfe8); font-family: "Songti TC", Georgia, serif; color: #6e5a60; text-align: center; }
+.top-bar { display: flex; justify-content: space-between; align-items: center; max-width: 360px; margin: 0 auto 14px; }
+.back-btn { background: #fff; border: 1.5px solid #ffd6e0; color: #c95b79; padding: 8px 14px; border-radius: 20px; font-family: "Songti TC", serif; font-size: 13px; font-weight: bold; }
+.ref-btn { background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-family: "Songti TC", serif; font-size: 13px; font-weight: bold; }
+.card { background: #fff; padding: 20px 16px; border-radius: 24px; box-shadow: 0 10px 25px rgba(214,112,138,.14); max-width: 360px; margin: 0 auto 16px; }
+.title { color: #8c4a5b; font-size: 16.5px; font-weight: bold; margin-bottom: 12px; }
+.note-in { width: 100%; height: 78px; box-sizing: border-box; padding: 12px; border: 1.5px solid #ffd6e0; border-radius: 16px; background: #fff9fa; font-family: "Songti TC", serif; font-size: 14px; color: #6e5a60; outline: none; resize: none; margin-bottom: 10px; }
+.send-btn { width: 100%; background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; border: none; padding: 12px; border-radius: 50px; font-family: "Songti TC", serif; font-size: 14.5px; font-weight: bold; }
+.chat-wrap { max-width: 360px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 82%; padding: 13px 15px; border-radius: 20px; text-align: left; box-shadow: 0 4px 12px rgba(214,112,138,.1); position: relative; }
+.msg.me { align-self: flex-end; background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; border-bottom-right-radius: 6px; }
+.msg.other { align-self: flex-start; background: #fff; color: #6e5a60; border: 1.5px solid #ffd6e0; border-bottom-left-radius: 6px; }
+.msg-head { font-size: 11px; opacity: .85; margin-bottom: 5px; display: flex; justify-content: space-between; gap: 10px; }
+.msg-txt { font-size: 14.5px; line-height: 1.5; word-break: break-word; white-space: pre-wrap; }
+.msg-foot { margin-top: 8px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 12px; }
+.like-btn { background: rgba(255,255,255,.25); border: none; border-radius: 12px; padding: 3px 8px; font-size: 12px; color: inherit; }
+.msg.other .like-btn { background: #fff0f4; color: #d9829b; }
+.del-btn { background: none; border: none; font-size: 11px; color: inherit; opacity: .75; }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <button type="button" class="back-btn" onclick="go('main.html')">← 返回主頁</button>
+    <button type="button" class="ref-btn" onclick="syncNotes()">💌 刷新信箱 ↻</button>
+  </div>
+
+  <div class="card">
+    <div class="title">✉️ 寫一張秘密悄悄話</div>
+    <textarea id="noteTxt" class="note-in" placeholder="寫下想對對方說的話、今天的小心情..."></textarea>
+    <button type="button" class="send-btn" onclick="sendNote()">折好紙條並寄出 ✨</button>
+  </div>
+
+  <div id="noteList" class="chat-wrap"></div>
+
+  <script src="db.js"></script>
+  <script>
+    var p = new URLSearchParams(window.location.search);
+    var me = p.get("name") || localStorage.getItem("couple_my_name") || "我";
+    var code = p.get("code") || localStorage.getItem("couple_invite_code") || "default";
+    var base = "rooms/" + encodeURIComponent(code) + "/notes";
+    function go(pg) { window.location.href = pg + "?name=" + encodeURIComponent(me) + "&code=" + encodeURIComponent(code); }
+
+    var notes = [];
+
+    function syncNotes() {
+      dbGet(base).then(function(d) {
+        notes = Array.isArray(d) ? d : [];
+        render();
+      });
+    }
+
+    function pushNotes() { render(); dbSave(base, notes); }
+
+    function sendNote() {
+      var txt = document.getElementById("noteTxt").value.trim();
+      if (!txt) return alert("請先寫點悄悄話再寄出喔 🤍");
+      var d = new Date();
+      var ts = (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours().toString().padStart(2,'0') + ":" + d.getMinutes().toString().padStart(2,'0');
+      notes.unshift({ id: Date.now(), from: me, text: txt, time: ts, liked: false });
+      document.getElementById("noteTxt").value = "";
+      pushNotes();
+    }
+
+    function toggleLike(id) {
+      var item = notes.find(function(x){ return x.id === id; });
+      if (item) { item.liked = !item.liked; pushNotes(); }
+    }
+
+    function delNote(id) {
+      notes = notes.filter(function(x){ return x.id !== id; });
+      pushNotes();
+    }
+
+    function render() {
+      var box = document.getElementById("noteList");
+      if (notes.length === 0) {
+        box.innerHTML = '<div style="font-size:13px; color:#a8969b; padding:20px 0;">信箱還是空的，快寫第一張悄悄話吧 💌</div>';
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < notes.length; i++) {
+        var n = notes[i];
+        var isMe = (n.from === me);
+        html += '<div class="msg ' + (isMe ? 'me' : 'other') + '">';
+        html += '<div class="msg-head"><span>🎀 ' + n.from + '</span><span>' + n.time + '</span></div>';
+        html += '<div class="msg-txt">' + n.text + '</div>';
+        html += '<div class="msg-foot">';
+        html += '<button type="button" class="like-btn" onclick="toggleLike(' + n.id + ')">' + (n.liked ? '❤️ 已收下' : '🤍 點愛心') + '</button>';
+        if (isMe) html += '<button type="button" class="del-btn" onclick="delNote(' + n.id + ')">刪除</button>';
+        html += '</div></div>';
+      }
+      box.innerHTML = html;
+    }
+
+    syncNotes();
+  </script>
+</body>
+</html>

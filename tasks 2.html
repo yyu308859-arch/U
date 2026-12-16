@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>寶寶任務</title>
+<style>
+body { margin: 0; padding: 26px 18px 95px; min-height: 100vh; box-sizing: border-box; background: linear-gradient(160deg, #fff8f9, #ffdfe8); font-family: ui-rounded, "SF Pro Rounded", "PingFang TC", sans-serif; color: #6e5a60; text-align: center; }
+.en-sub { color: #d9829b; font-style: italic; font-size: 14px; letter-spacing: 2px; margin-bottom: 14px; font-family: Georgia, serif; }
+.pts-banner { background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; padding: 18px; border-radius: 26px; max-width: 360px; margin: 0 auto 16px; box-shadow: 0 10px 25px rgba(224,108,139,.25); }
+.pts-num { font-size: 34px; font-weight: bold; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+.shop-btn { background: #fff; color: #c95b79; border: none; padding: 8px 18px; border-radius: 20px; font-family: inherit; font-size: 13.5px; font-weight: bold; }
+.card { background: #fff; padding: 20px 18px; border-radius: 26px; box-shadow: 0 12px 30px rgba(214,112,138,.15); max-width: 360px; margin: 0 auto 16px; text-align: center; }
+.title { color: #8c4a5b; font-size: 16.5px; font-weight: bold; margin-bottom: 12px; text-align: center; }
+.in-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.in-box { width: 100%; height: 42px; box-sizing: border-box; padding: 0 12px; border: 1.5px solid #ffd6e0; border-radius: 14px; background: #fff9fa; font-family: inherit; font-size: 14.5px; color: #6e5a60; outline: none; text-align: center; }
+.add-btn { width: 100%; background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; border: none; padding: 12px; border-radius: 50px; font-family: inherit; font-size: 15px; font-weight: bold; }
+.sub-tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+.sub-tab { flex: 1; background: #fff8fa; border: 1.5px solid #ffe0e8; color: #a8969b; padding: 9px 6px; border-radius: 16px; font-family: inherit; font-size: 13px; font-weight: bold; }
+.sub-tab.active { background: #ffe4ec; border-color: #e87594; color: #c95b79; }
+.t-item { display: flex; justify-content: space-between; align-items: center; background: #fff8fa; border: 1px solid #ffe0e8; padding: 12px 14px; border-radius: 18px; margin-bottom: 9px; text-align: left; }
+.t-title { font-size: 14.5px; font-weight: bold; color: #8c4a5b; }
+.t-meta { font-size: 11.5px; color: #a8969b; margin-top: 2px; }
+.done-btn { background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; border: none; padding: 7px 12px; border-radius: 14px; font-family: inherit; font-size: 12.5px; font-weight: bold; }
+.wait-tag { font-size: 12px; color: #d9829b; font-weight: bold; }
+.del-btn { background: none; border: none; color: #c4b0b6; font-size: 11.5px; font-family: inherit; margin-left: 6px; }
+.bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255,255,255,.96); border-top: 1px solid #ffe4ec; display: flex; padding: 10px 0 22px; z-index: 999; }
+.nav-item { flex: 1; text-align: center; color: #b8a3a9; font-size: 12px; }
+.nav-item.active { color: #e06c8b; font-weight: bold; }
+.nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+  <div class="en-sub">Sweet Missions</div>
+
+  <div class="pts-banner">
+    <div style="font-size:13px;">✨ <span id="meName">我</span> 的甜蜜積分</div>
+    <div class="pts-num"><span id="myPts">0</span> 分</div>
+    <button type="button" class="shop-btn" onclick="goPage('shop.html')">🎁 前往積分兌換商店 ➔</button>
+  </div>
+
+  <div class="card">
+    <div class="title">🎯 指派新任務給對方</div>
+    <div class="in-row">
+      <input type="text" id="tTitle" class="in-box" style="flex:1.6;" placeholder="任務（例如：乖乖喝水 / 按摩十分鐘）">
+      <input type="number" id="tPts" class="in-box" style="flex:0.8;" placeholder="積分" value="10">
+    </div>
+    <button type="button" class="add-btn" onclick="addTask()">發布給另一半 ✨</button>
+  </div>
+
+  <div class="card">
+    <div class="sub-tabs">
+      <button type="button" id="tabTodo" class="sub-tab active" onclick="switchTab('todo')">🎀 我的任務</button>
+      <button type="button" id="tabSent" class="sub-tab" onclick="switchTab('sent')">💌 我指派的</button>
+    </div>
+    <div id="taskList"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goPage('main.html')"><span class="nav-icon">🏠</span>心情主頁</div>
+    <div class="nav-item" onclick="goPage('calendar.html')"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item active"><span class="nav-icon">🎯</span>寶寶任務</div>
+    <div class="nav-item" onclick="goPage('budget.html')"><span class="nav-icon">💰</span>雙人記帳</div>
+  </div>
+  <script src="db.js"></script>
+  <script>
+    var p = new URLSearchParams(window.location.search);
+    var me = p.get("name") || localStorage.getItem("couple_my_name") || "我";
+    var code = p.get("code") || localStorage.getItem("couple_invite_code") || "default";
+    var roomBase = "rooms/" + encodeURIComponent(code);
+    var tasksPath = roomBase + "/tasks";
+    var ptsPath = roomBase + "/points/" + encodeURIComponent(me);
+
+    var cacheTasksKey = "cache_tasks_" + code;
+    var cachePtsKey = "cache_pts_" + code + "_" + me;
+
+    document.getElementById("meName").innerText = me;
+    var tasks = [];
+    var curTab = "todo";
+    var myPts = parseInt(localStorage.getItem(cachePtsKey) || "0", 10);
+    try { tasks = JSON.parse(localStorage.getItem(cacheTasksKey)) || []; } catch(e) {}
+
+    function goPage(pg) { window.location.href = pg + "?name=" + encodeURIComponent(me) + "&code=" + encodeURIComponent(code); }
+
+    function switchTab(tab) {
+      curTab = tab;
+      document.getElementById("tabTodo").classList.toggle("active", tab === "todo");
+      document.getElementById("tabSent").classList.toggle("active", tab === "sent");
+      renderTasks();
+    }
+
+    function addTask() {
+      var title = document.getElementById("tTitle").value.trim();
+      var pts = parseInt(document.getElementById("tPts").value, 10) || 10;
+      if (!title) return alert("請輸入任務內容喔 🎯");
+      tasks.unshift({ id: Date.now(), title: title, pts: pts, from: me, done: false });
+      document.getElementById("tTitle").value = "";
+      localStorage.setItem(cacheTasksKey, JSON.stringify(tasks));
+      switchTab("sent");
+      dbSave(tasksPath, tasks);
+    }
+
+    function completeTask(id) {
+      var gain = 0;
+      for (var i = 0; i < tasks.length; i++) {
+        if (tasks[i].id === id && !tasks[i].done && tasks[i].from !== me) {
+          tasks[i].done = true;
+          tasks[i].doneBy = me;
+          gain = tasks[i].pts;
+          break;
+        }
+      }
+      if (gain > 0) {
+        myPts += gain;
+        localStorage.setItem(cachePtsKey, String(myPts));
+        document.getElementById("myPts").innerText = myPts;
+        dbSave(ptsPath, myPts);
+      }
+      localStorage.setItem(cacheTasksKey, JSON.stringify(tasks));
+      renderTasks();
+      dbSave(tasksPath, tasks);
+    }
+
+    function delTask(id) {
+      tasks = tasks.filter(function(x) { return x.id !== id; });
+      localStorage.setItem(cacheTasksKey, JSON.stringify(tasks));
+      renderTasks();
+      dbSave(tasksPath, tasks);
+    }
+
+    function renderTasks() {
+      document.getElementById("myPts").innerText = myPts;
+      var box = document.getElementById("taskList");
+      var list = tasks.filter(function(t) {
+        return curTab === "todo" ? (t.from !== me) : (t.from === me);
+      });
+
+      if (list.length === 0) {
+        var emptyMsg = curTab === "todo"
+          ? "另一半還沒指派任務給你喔 🎀"
+          : "你還沒指派任何任務給對方喔 💌";
+        box.innerHTML = '<div style="font-size:13px; color:#a8969b; padding:12px 0;">' + emptyMsg + '</div>';
+        return;
+      }
+
+      var html = "";
+      for (var i = 0; i < list.length; i++) {
+        var t = list[i];
+        var rightHtml = "";
+        var metaTxt = "";
+        if (curTab === "todo") {
+          metaTxt = "🎀 " + t.from + " 指派給你 ・ 獎勵 " + t.pts + " 分";
+          rightHtml = t.done
+            ? '<span class="wait-tag">✅ 已領取積分</span>'
+            : '<button type="button" class="done-btn" onclick="completeTask(' + t.id + ')">完成 +' + t.pts + '</button>';
+        } else {
+          metaTxt = "💌 指派給對方 ・ 獎勵 " + t.pts + " 分";
+          rightHtml = t.done
+            ? '<span class="wait-tag">✅ 對方已完成</span>'
+            : '<span class="wait-tag">⏳ 進行中</span>';
+        }
+        html += '<div class="t-item"><div><div class="t-title">' + t.title + '</div><div class="t-meta">' + metaTxt + '</div></div><div>' + rightHtml + '<button type="button" class="del-btn" onclick="delTask(' + t.id + ')">刪除</button></div></div>';
+      }
+      box.innerHTML = html;
+    }
+
+    renderTasks();
+    dbGet(tasksPath).then(function(d) {
+      if (Array.isArray(d)) {
+        tasks = d;
+        localStorage.setItem(cacheTasksKey, JSON.stringify(tasks));
+        renderTasks();
+      }
+    });
+    dbGet(ptsPath).then(function(d) {
+      if (typeof d === "number") {
+        myPts = d;
+        localStorage.setItem(cachePtsKey, String(myPts));
+        document.getElementById("myPts").innerText = myPts;
+      }
+    });
+  </script>
+</body>
+</html>

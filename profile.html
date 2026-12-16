@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>個人資料</title>
+<style>
+body { margin: 0; padding: 24px 18px 95px; min-height: 100vh; box-sizing: border-box; background: linear-gradient(160deg, #fff8f9, #ffdfe8); font-family: ui-rounded, "SF Pro Rounded", "PingFang TC", sans-serif; color: #6e5a60; text-align: center; }
+.top-bar { display: flex; justify-content: space-between; align-items: center; max-width: 360px; margin: 0 auto 14px; }
+.back-btn { background: #fff; border: 1.5px solid #ffd6e0; color: #c95b79; padding: 8px 14px; border-radius: 20px; font-family: inherit; font-size: 13px; font-weight: bold; }
+.en-sub { color: #d9829b; font-style: italic; font-size: 14px; letter-spacing: 2px; font-family: Georgia, serif; }
+.tab-row { display: flex; gap: 10px; max-width: 360px; margin: 0 auto 16px; }
+.tab-btn { flex: 1; background: #fff; border: 1.5px solid #ffd6e0; color: #a8969b; padding: 11px; border-radius: 20px; font-family: inherit; font-size: 14.5px; font-weight: bold; }
+.tab-btn.active { background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(224,108,139,.25); }
+.card { background: #fff; padding: 22px 18px; border-radius: 26px; box-shadow: 0 12px 30px rgba(214,112,138,.15); max-width: 360px; margin: 0 auto 16px; text-align: left; }
+.card-head { text-align: center; color: #8c4a5b; font-size: 17px; font-weight: bold; margin-bottom: 16px; }
+.field { margin-bottom: 13px; }
+.field label { display: block; font-size: 12.5px; color: #c95b79; font-weight: bold; margin-bottom: 5px; }
+.in-box { width: 100%; height: 42px; box-sizing: border-box; padding: 0 13px; border: 1.5px solid #ffd6e0; border-radius: 14px; background: #fff9fa; font-family: inherit; font-size: 14.5px; color: #6e5a60; outline: none; }
+.area-box { width: 100%; height: 68px; box-sizing: border-box; padding: 10px 13px; border: 1.5px solid #ffd6e0; border-radius: 14px; background: #fff9fa; font-family: inherit; font-size: 14.5px; color: #6e5a60; outline: none; resize: none; }
+.save-btn { width: 100%; background: linear-gradient(135deg, #f285a2, #e06c8b); color: #fff; border: none; padding: 13px; border-radius: 50px; font-family: inherit; font-size: 15px; font-weight: bold; margin-top: 6px; }
+.ro-box { background: #fff8fa; border: 1px solid #ffe0e8; border-radius: 14px; padding: 11px 13px; font-size: 14.5px; color: #6e5a60; min-height: 20px; white-space: pre-wrap; }
+.bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: rgba(255,255,255,.96); border-top: 1px solid #ffe4ec; display: flex; padding: 10px 0 22px; z-index: 999; }
+.nav-item { flex: 1; text-align: center; color: #b8a3a9; font-size: 12px; }
+.nav-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <button type="button" class="back-btn" onclick="goPage('main.html')">← 返回主頁</button>
+    <div class="en-sub">Love Profile</div>
+    <button type="button" class="back-btn" onclick="syncProfile()">同步 ↻</button>
+  </div>
+
+  <div class="tab-row">
+    <button type="button" id="tabMe" class="tab-btn active" onclick="switchTab('me')">🎀 我的檔案</button>
+    <button type="button" id="tabPartner" class="tab-btn" onclick="switchTab('partner')">💕 另一半檔案</button>
+  </div>
+
+  <div id="meView" class="card">
+    <div class="card-head">✨ <span id="meTitle">我</span> 的專屬小檔案</div>
+    <div class="field"><label>🎂 生日 / 星座</label><input type="text" id="fBirth" class="in-box" placeholder="例如：08/24 處女座"></div>
+    <div class="field"><label>🧋 手搖飲專屬比例</label><input type="text" id="fDrink" class="in-box" placeholder="例如：無糖微冰、四季春加珍波椰"></div>
+    <div class="field"><label>🍜 最愛吃的美食</label><input type="text" id="fLoveFood" class="in-box" placeholder="例如：燒肉、火鍋、草莓甜點"></div>
+    <div class="field"><label>🚫 絕對不吃 / 過敏地雷</label><input type="text" id="fHateFood" class="in-box" placeholder="例如：香菜、苦瓜、不吃辣"></div>
+    <div class="field"><label>👟 衣服 / 鞋子尺寸</label><input type="text" id="fSize" class="in-box" placeholder="例如：上衣 M、鞋子 23.5 cm"></div>
+    <div class="field"><label>🎁 近期許願清單 / 小備註</label><textarea id="fWish" class="area-box" placeholder="寫下最近想買的小東西或想對對方說的貼心提醒..."></textarea></div>
+    <button type="button" class="save-btn" onclick="saveMyProfile()">儲存並同步給對方 💞</button>
+  </div>
+
+  <div id="partnerView" class="card" style="display:none;">
+    <div class="card-head">💕 <span id="partnerTitle">另一半</span> 的專屬小檔案</div>
+    <div class="field"><label>🎂 生日 / 星座</label><div class="ro-box" id="pBirth">尚未填寫</div></div>
+    <div class="field"><label>🧋 手搖飲專屬比例</label><div class="ro-box" id="pDrink">尚未填寫</div></div>
+    <div class="field"><label>🍜 最愛吃的美食</label><div class="ro-box" id="pLoveFood">尚未填寫</div></div>
+    <div class="field"><label>🚫 絕對不吃 / 過敏地雷</label><div class="ro-box" id="pHateFood">尚未填寫</div></div>
+    <div class="field"><label>👟 衣服 / 鞋子尺寸</label><div class="ro-box" id="pSize">尚未填寫</div></div>
+    <div class="field"><label>🎁 近期許願清單 / 小備註</label><div class="ro-box" id="pWish">尚未填寫</div></div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="goPage('main.html')"><span class="nav-icon">🏠</span>心情主頁</div>
+    <div class="nav-item" onclick="goPage('calendar.html')"><span class="nav-icon">📅</span>行事曆</div>
+    <div class="nav-item" onclick="goPage('tasks.html')"><span class="nav-icon">🎯</span>寶寶任務</div>
+  </div>
+  <script src="db.js"></script>
+  <script>
+    var p = new URLSearchParams(window.location.search);
+    var me = p.get("name") || localStorage.getItem("couple_my_name") || "我";
+    var code = p.get("code") || localStorage.getItem("couple_invite_code") || "default";
+    var base = "rooms/" + encodeURIComponent(code) + "/profiles";
+    var cacheKey = "cache_profiles_" + code;
+
+    document.getElementById("meTitle").innerText = me;
+    document.getElementById("tabMe").innerText = "🎀 " + me;
+
+    function goPage(pg) { window.location.href = pg + "?name=" + encodeURIComponent(me) + "&code=" + encodeURIComponent(code); }
+
+    function switchTab(who) {
+      document.getElementById("tabMe").classList.toggle("active", who === "me");
+      document.getElementById("tabPartner").classList.toggle("active", who === "partner");
+      document.getElementById("meView").style.display = (who === "me") ? "block" : "none";
+      document.getElementById("partnerView").style.display = (who === "partner") ? "block" : "none";
+    }
+
+    function applyData(data) {
+      if (!data) return;
+      if (data[me]) {
+        document.getElementById("fBirth").value = data[me].birth || "";
+        document.getElementById("fDrink").value = data[me].drink || "";
+        document.getElementById("fLoveFood").value = data[me].loveFood || "";
+        document.getElementById("fHateFood").value = data[me].hateFood || "";
+        document.getElementById("fSize").value = data[me].size || "";
+        document.getElementById("fWish").value = data[me].wish || "";
+      }
+      for (var k in data) {
+        if (k !== me && data[k]) {
+          document.getElementById("tabPartner").innerText = "💕 " + k;
+          document.getElementById("partnerTitle").innerText = k;
+          document.getElementById("pBirth").innerText = data[k].birth || "尚未填寫";
+          document.getElementById("pDrink").innerText = data[k].drink || "尚未填寫";
+          document.getElementById("pLoveFood").innerText = data[k].loveFood || "尚未填寫";
+          document.getElementById("pHateFood").innerText = data[k].hateFood || "尚未填寫";
+          document.getElementById("pSize").innerText = data[k].size || "尚未填寫";
+          document.getElementById("pWish").innerText = data[k].wish || "尚未填寫";
+        }
+      }
+    }
+
+    var cached = null;
+    try { cached = JSON.parse(localStorage.getItem(cacheKey)); } catch(e) {}
+    applyData(cached);
+
+    function syncProfile() {
+      dbGet(base).then(function(data) {
+        if (!data) return;
+        localStorage.setItem(cacheKey, JSON.stringify(data));
+        applyData(data);
+      });
+    }
+
+    function saveMyProfile() {
+      var obj = {
+        birth: document.getElementById("fBirth").value.trim(),
+        drink: document.getElementById("fDrink").value.trim(),
+        loveFood: document.getElementById("fLoveFood").value.trim(),
+        hateFood: document.getElementById("fHateFood").value.trim(),
+        size: document.getElementById("fSize").value.trim(),
+        wish: document.getElementById("fWish").value.trim()
+      };
+      var all = {};
+      try { all = JSON.parse(localStorage.getItem(cacheKey)) || {}; } catch(e) {}
+      all[me] = obj;
+      localStorage.setItem(cacheKey, JSON.stringify(all));
+      dbSave(base + "/" + encodeURIComponent(me), obj);
+      alert("💞 你的專屬小檔案已儲存並同步給對方啦！");
+    }
+
+    syncProfile();
+  </script>
+</body>
+</html>
